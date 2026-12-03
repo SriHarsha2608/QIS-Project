@@ -50,48 +50,44 @@ Group B\\[0.35em]
 \maketitle
 \vspace{-1.8em}
 
-\section{Introduction}
-\label{sec:intro}
+\section{Motivation and main idea}
 
-\subsection{Redundant Quantum Storage}
+In classical computing, the obvious way to keep data available
+in more than one place is to simply copy it. Quantum information
+is another thing. The no-cloning theorem says that it is
+impossible to make a perfect copy of an unknown quantum state
+in another system. The paper explains that this restriction
+comes from the basic rules of quantum mechanics and limits how
+quantum information can be stored and shared.
 
-Classical storage systems protect data by copying it. We keep the same file on several servers, often run by different providers, and the data survives as long as one copy survives. Copies are cheap, we can make as many as we like, and we can read each one on its own. Redundancy in classical storage is simply replication.
+In \emph{Encrypted Qubits Can Be Cloned}, Yamaguchi and Kempf
+describe a way to obtain several redundant copies of an unknown
+qubit without producing several freely usable copies of its
+state. Their proposal is called \emph{encrypted cloning}.
+A unitary operation imprints the information about the original
+qubit onto multiple signal qubits. These signal qubits are the
+encrypted clones. Each signal qubit carries information about
+the original state, but this information cannot be accessed
+directly because of its entanglement with the corresponding
+noise qubit.
 
-We cannot protect quantum data in this way, because we cannot copy an unknown quantum state.
+The noise qubits together form the decryption key. They do not
+interact with the original qubit during the encoding operation
+and, as the authors explain, do not acquire classical or quantum
+information about it. Instead, they retain the information
+needed to remove the noise from a chosen signal qubit.
+Decryption uses up this key, so it can recover only one
+encrypted clone at a time. This is the important point that
+keeps the proposal consistent with the no-cloning theorem:
+multiple encrypted copies can be stored, but the key does not
+allow multiple usable copies of the unknown state to be
+produced simultaneously.
 
-\begin{theorem}[No-cloning]
-There is no unitary $U$ on two qubits such that
-\[
-U\ket{\psi}\ket{0}=\ket{\psi}\ket{\psi}
-\]
-for every qubit state $\ket{\psi}$.
-\end{theorem}
-
-\begin{proof}
-Suppose such a $U$ exists. On the basis states it gives $U\ket{0}\ket{0}=\ket{0}\ket{0}$ and $U\ket{1}\ket{0}=\ket{1}\ket{1}$. For $\ket{\psi}=a\ket{0}+b\ket{1}$ with $|a|^2+|b|^2=1$, linearity then gives
-\[
-U\ket{\psi}\ket{0}=a\ket{00}+b\ket{11},
-\]
-while the required output is
-\[
-\ket{\psi}\ket{\psi}=a^2\ket{00}+ab\ket{01}+ab\ket{10}+b^2\ket{11}.
-\]
-Comparing the coefficients of $\ket{01}$ gives $ab=0$, so $a=0$ or $b=0$. So $U$ copies only the basis states $\ket{0}$ and $\ket{1}$.
-\end{proof}
-
-We therefore cannot use replication for quantum data. This raises the question, how can an unknown quantum state be stored redundantly at all?
-
-\subsection{Encrypted Cloning}
-
-Yamaguchi and Kempf \cite{YK} answer this question with \emph{encrypted cloning}. They show that one unitary transformation can produce any number $n>1$ of encrypted clones of a qubit $A$, and that a unitary transformation can decrypt each encrypted clone. Decrypting a clone consumes the decryption key, so we can carry out only one decryption. This keeps encrypted cloning consistent with the no-cloning theorem. The number of gates needed for encryption and decryption also grows only linearly with $n$, so the protocol is quite efficient.
-
-The protocol starts from $n$ pairs of qubits $(S_i,N_i)$, $i=1,\dots,n$, and we prepare each pair in the Bell state
-\[
-\ket{\phi}_{S_iN_i}=\frac{1}{\sqrt{2}}\left(\ket{0}_{S_i}\ket{0}_{N_i}+\ket{1}_{S_i}\ket{1}_{N_i}\right).
-\]
-We call the $S_i$ signal qubits and the $N_i$ noise qubits. The qubit $A$ interacts with the signal qubits only, through an encryption unitary $\Enc$. This imprints the state of $A$ on every signal qubit, but quantum noise hides it. The noise is there because each $S_i$ is maximally mixed, a consequence of its entanglement with $N_i$. The signal qubits are the encrypted clones of $A$.
-
-In the following sections we describe the protocol and prove that any one clone, together with the noise qubits, recovers the state of $A$.
+The authors show that multiple encrypted copies of a qubit
+can be made, and the original state can be recovered from any
+one of them using a unitary operation. They also note that
+the number of gate operations required for encryption and
+decryption grows linearly with the number of clones.
 
 \section{Possible use: encrypted quantum multi-cloud storage}
 
@@ -576,13 +572,6 @@ This leads to the two questions of our problem.
 \end{enumerate}
 Repair matters because a repaired key can withstand the next failure. The next section answers both questions.
 
-% Theorem 1 (key repair) is written separately and goes here.
-
-\section{Conclusion}
-The protocol begins with an unknown qubit $A$ and $n$ maximally entangled signal--noise pairs. Alice applies a unitary encoding operation to $A$ and the signal qubits only. The resulting state correlates the Pauli action on $A$ with Bell-basis states of the signal--noise pairs. Each signal qubit is therefore an encrypted carrier of the original information rather than an independently accessible copy.
-
-To recover the state, Bob selects one signal qubit and supplies all noise qubits to a unitary decoding operation. The decoder uses the Bell basis and the transpose identity for maximally entangled states to reduce the combined encoding--decoding action to a SWAP between Alice's original qubit and the selected signal qubit. After the unused systems are discarded, the selected signal contains exactly the original state. The same procedure works for any signal qubit, but the shared key cannot be used to produce multiple independent recovered copies from the same encoded state. The construction thus provides redundancy without contradicting the no-cloning theorem.
-
 % =====================================================================
 \section{Splitting and Repairing the Key}
 \label{sec:repair}
@@ -768,7 +757,8 @@ Here $\rho_{B_T}^{-1/2}$ is taken on the support of $\rho_{B_T}$. Because $R$ is
 
 So the surviving key holders can always rebuild the lost share, together with its correlations with the clouds and the reference. This answers the second question.
 
-% =====================================================================
+% ==============================================================
+
 \section{The Extension for the Theorem}
 \label{sec:sj}
 
@@ -822,6 +812,12 @@ so encrypted cloning already achieves capacity. For our problem $(N,K,N_B,K_B)=(
 \mathcal R_\infty:\;\lambda_0\le 2-\tfrac32=\tfrac12,
 \]
 reached at $\lambda_B=\tfrac56$. So with independent pairs no full-rate scheme exists. Our scheme reaches $\lambda_0=1$ with $\lambda_B=3$ only because the key holders' halves are encoded \emph{jointly} by $J$ before the message arrives. In their model each $B_n$ is a separate EPR half and no such joint preparation is allowed. Theorem~\ref{thm:repair} uses only that $\rho_{RB}$ is a product, so it holds in both models.
+=======
+\section{Conclusion}
+The protocol begins with an unknown qubit $A$ and $n$ maximally entangled signal--noise pairs. Alice applies a unitary encoding operation to $A$ and the signal qubits only. The resulting state correlates the Pauli action on $A$ with Bell-basis states of the signal--noise pairs. Each signal qubit is therefore an encrypted carrier of the original information rather than an independently accessible copy.
+
+To recover the state, Bob selects one signal qubit and supplies all noise qubits to a unitary decoding operation. The decoder uses the Bell basis and the transpose identity for maximally entangled states to reduce the combined encoding--decoding action to a SWAP between Alice's original qubit and the selected signal qubit. After the unused systems are discarded, the selected signal contains exactly the original state. The same procedure works for any signal qubit, but the shared key cannot be used to produce multiple independent recovered copies from the same encoded state. The construction thus provides redundancy without contradicting the no-cloning theorem.
+
 
 \begin{thebibliography}{9}
 
