@@ -583,7 +583,190 @@ The protocol begins with an unknown qubit $A$ and $n$ maximally entangled signal
 
 To recover the state, Bob selects one signal qubit and supplies all noise qubits to a unitary decoding operation. The decoder uses the Bell basis and the transpose identity for maximally entangled states to reduce the combined encoding--decoding action to a SWAP between Alice's original qubit and the selected signal qubit. After the unused systems are discarded, the selected signal contains exactly the original state. The same procedure works for any signal qubit, but the shared key cannot be used to produce multiple independent recovered copies from the same encoded state. The construction thus provides redundancy without contradicting the no-cloning theorem.
 
+% =====================================================================
+\section{Splitting and Repairing the Key}
+\label{sec:repair}
 
+We now answer the two questions of Section~\ref{sec:problem}. One unknown message qubit $M$ is stored in three one-qubit clouds $Q=Q_1Q_2Q_3$, and the key is split as $B=B_1B_2B_3$ among three holders.
+
+\subsection{Sharing the Key Coherently}
+
+The key of encrypted cloning with $n=3$ is $L=N_1N_2N_3$, a system of three qubits. We share it in the same way as the qutrit scheme of Section~\ref{sec:qss}, now with bit strings. For $s=(a,b,c)\in\{0,1\}^3$ and a mask $u\in\{0,1\}^3$ let
+\[
+F(a,b,c)=(b,\,c,\,a\oplus b),
+\]
+and give the three holders the labels
+\begin{equation}
+x_1=u,\qquad x_2=u\oplus s,\qquad x_3=u\oplus F(s).
+\label{eq:labels}
+\end{equation}
+Any two labels give back $s$, as the following table shows.
+
+\begin{center}
+\begin{tabular}{l l l}
+\hline
+Surviving holders & XOR & Recovery of $s=(a,b,c)$\\
+\hline
+1 and 2 & $s$ & read $s$ directly\\
+1 and 3 & $F(s)=(p,q,r)$ & $b=p,\ c=q,\ a=r\oplus p$\\
+2 and 3 & $s\oplus F(s)=(p,q,r)$ & $c=r\oplus p,\ b=q\oplus c,\ a=p\oplus b$\\
+\hline
+\end{tabular}
+\end{center}
+
+Once $s$ is known, the surviving label also gives $u$, and with it the missing label $w$.
+
+We replace the random choice of $u$ by a uniform superposition, and define the encoding isometry $J:L\to B_1B_2B_3$ by
+\begin{equation}
+J\ket{s}_L=\frac{1}{\sqrt8}\sum_{u\in\{0,1\}^3}\ket{u,\;u\oplus s,\;u\oplus F(s)}_{B_1B_2B_3}.
+\label{eq:J}
+\end{equation}
+Each $J\ket{s}$ has unit norm. For $s\neq s'$ the images have disjoint supports, since the first two labels already fix $s$. So
+\[
+\braket{s'|J^\dagger J|s}=\delta_{ss'},
+\]
+and $J$ is an isometry.
+
+\textbf{Key decoding and repair.} Suppose holder 1 is lost, so $w=u$. The map $(x_2,x_3)\mapsto(s,w)$ is a permutation of the $64$ basis states of $B_2B_3$, so it is a unitary. Applied to $J\ket{s}$ it gives
+\begin{equation}
+\ket{s}_{L'}\otimes\frac{1}{\sqrt8}\sum_{w\in\{0,1\}^3}\ket{w}_{\mathrm{aux}}\ket{w}_{B_1}.
+\label{eq:key-decode}
+\end{equation}
+The second factor does not depend on $s$. For the other two losses, $u\mapsto w$ is a bijection for each fixed $s$, so the same formula holds with the corresponding lost register. By linearity, a key entangled with an outside system $Z$ comes out with the same coefficients,
+\[
+\sum_s\ket{\chi_s}_Z\ket{s}_L\;\longmapsto\;\Big(\sum_s\ket{\chi_s}_Z\ket{s}_{L'}\Big)\otimes\ket{\varphi}_{\mathrm{aux}\,B_1},
+\qquad \ket{\varphi}=\frac{1}{\sqrt8}\sum_w\ket{w}\ket{w}.
+\]
+Discarding $\mathrm{aux}$ defines the decoder $\mathcal D_{23}$. Since $Z$ includes the signal qubits and the reference, $L'$ now holds the original key $N_1N_2N_3$ with all its correlations, and the decryption unitary of Eq.~\eqref{eq:decoding} applies to any surviving cloud. Re-encoding with $J$ gives the key-repair channel
+\[
+\mathcal R_{23}(\tau)=J\,\mathcal D_{23}(\tau)\,J^\dagger .
+\]
+Each cloud stores one qubit and the message is one qubit, so the scheme has full rate. This answers the first question.
+
+\subsection{Key Repair in Every Scheme}
+
+The construction above repairs its own key. The next theorem shows that repair is always possible: in any scheme with the recovery property, the two surviving key holders can rebuild the lost share.
+
+\begin{theorem}[Key repair]
+\label{thm:repair}
+Let $M$ be a one-qubit message, $Q=Q_1Q_2Q_3$ three one-qubit clouds, and $\ket{\phi}_{AB}$ an advance state with $B=B_1B_2B_3$. The encoding acts on $MA$ and leaves $B$ untouched. If $M$ can be recovered exactly from any $Q_i$ and any two key shares, including inputs entangled with a reference $R$, then for each surviving pair of key shares there is a recovery channel acting on that pair alone. For $B_T=B_2B_3$ ($B_1$ lost) there is a channel $\mathcal R_{23}:B_2B_3\to B$ with
+\begin{equation}
+(\mathrm{id}_{RQ}\otimes\mathcal R_{23})(\rho_{RQB_2B_3})=\rho_{RQB}.
+\label{eq:repair}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $H(\rho)=-\Tr(\rho\log_2\rho)$ be the von Neumann entropy.
+
+\emph{Step 1 (pure-state encoding).} Prepare $\ket{\Phi}_{RM}=(\ket{00}+\ket{11})/\sqrt2$ and purify the advance resource as $\ket{\phi}_{AB}$. With an encoding isometry $V:MA\to QE$, $V^\dagger V=\I_{MA}$,
+\begin{equation}
+\ket{\Psi}_{RQBE}=(\I_{RB}\otimes V)\big(\ket{\Phi}_{RM}\otimes\ket{\phi}_{AB}\big).
+\label{eq:s1}
+\end{equation}
+Before encoding $R$ and $B$ are uncorrelated, and $V$ does not act on them, so
+\begin{equation}
+\rho_{RB}=\rho_R\otimes\rho_B=\frac{\I_R}{2}\otimes\rho_B,\qquad
+H(R)=-\Tr\Big(\frac{\I}{2}\log_2\frac{\I}{2}\Big)=1.
+\label{eq:s1b}
+\end{equation}
+
+\emph{Step 2 (exact decoding).} Fix $B_T=B_2B_3$ and a cloud $i\in\{1,2,3\}$. Set $X_i=Q_iB_T$ and let $C_i=Q_{\bar\imath}B_1E$ be the rest, where $Q_{\bar\imath}$ denotes the other two clouds. With a decoder isometry $W_i:X_i\to M'G_i$,
+\begin{equation}
+\ket{\Omega}_{RM'G_iC_i}=(\I_R\otimes W_i\otimes\I_{C_i})\ket{\Psi}_{RX_iC_i}=\ket{\Phi}_{RM'}\otimes\ket{\eta}_{G_iC_i},
+\label{eq:s2}
+\end{equation}
+by the Schmidt decomposition, since the output on $RM'$ is pure. Tracing out $M'G_i$,
+\begin{equation}
+\rho_{RC_i}=\Tr_{M'G_i}\big(\ket{\Omega}\!\bra{\Omega}\big)=\frac{\I_R}{2}\otimes\rho_{C_i}.
+\label{eq:s2b}
+\end{equation}
+$W_i$ acts only on $X_i$, so this is also $\rho_{RC_i}$ before decoding.
+
+\emph{Step 3 (mutual information).} From \eqref{eq:s2b}, $H(RC_i)=H(R)+H(C_i)$. Purity of $\ket{\Psi}_{RX_iC_i}$ gives $H(X_i)=H(RC_i)$ and $H(RX_i)=H(C_i)$. Hence
+\begin{align}
+I(R;X_i)&=H(R)+H(X_i)-H(RX_i)\nonumber\\
+&=H(R)+H(R)+H(C_i)-H(C_i)=2H(R)=2.
+\label{eq:s3}
+\end{align}
+By \eqref{eq:s1b}, $I(R;B_T)=0$, so the chain rule gives
+\begin{equation}
+I(R;Q_i|B_T)=I(R;Q_iB_T)-I(R;B_T)=2.
+\label{eq:s3b}
+\end{equation}
+
+\emph{Step 4 (each cloud is decoupled).} Purity of $\ket{\Psi}_{RQ_iB_TC_i}$ gives $H(Q_i|RB_T)=H(C_i)-H(Q_iC_i)=-H(Q_i|C_i)$. Expanding \eqref{eq:s3b},
+\begin{align}
+2&=H(Q_i|B_T)-H(Q_i|RB_T)\nonumber\\
+&=H(Q_i|B_T)+H(Q_i|C_i)\nonumber\\
+&=2H(Q_i)-I(Q_i;B_T)-I(Q_i;C_i).
+\label{eq:s4}
+\end{align}
+Each $Q_i$ holds one qubit, so $H(Q_i)\le1$, and both mutual informations are nonnegative. Equality forces
+\begin{equation}
+H(Q_i)=1,\qquad I(Q_i;B_T)=0,\qquad I(Q_i;C_i)=0
+\;\Longrightarrow\;
+\rho_{Q_iQ_{\bar\imath}B_1E}=\frac{\I_{Q_i}}{2}\otimes\rho_{Q_{\bar\imath}B_1E}.
+\label{eq:s4b}
+\end{equation}
+The factor is $\I/2$ because $H(Q_i)=1$. Applying \eqref{eq:s4b} for $i=1,2,3$ in turn, with $B_T$ fixed,
+\begin{equation}
+\rho_{QB_1E}=\frac{\I_Q}{8}\otimes\rho_{B_1E}.
+\label{eq:s4c}
+\end{equation}
+
+\emph{Step 5 (erasing $B_1$ loses nothing).} By purity of $\ket{\Psi}_{RQBE}$, $H(RQB_T)=H(B_1E)$ and $H(RB_T)=H(QB_1E)$, and by \eqref{eq:s1b}, $H(B_T)=H(RB_T)-H(R)$. So
+\begin{align}
+H(RQ|B_T)&=H(RQB_T)-H(B_T)\nonumber\\
+&=H(B_1E)-\big(H(QB_1E)-H(R)\big)=H(R)-H(Q|B_1E).
+\label{eq:s5}
+\end{align}
+In the same way, $H(RQB)=H(E)$ and $H(B)=H(RB)-H(R)=H(QE)-H(R)$, so
+\begin{align}
+H(RQ|B)&=H(RQB)-H(B)\nonumber\\
+&=H(E)-\big(H(QE)-H(R)\big)=H(R)-H(Q|E).
+\label{eq:s5b}
+\end{align}
+Subtracting,
+\begin{equation}
+I(RQ;B_1|B_T)=I(RQ;B)-I(RQ;B_T)=H(RQ|B_T)-H(RQ|B)=H(Q|E)-H(Q|B_1E).
+\end{equation}
+By \eqref{eq:s4c}, $Q$ is independent of $B_1E$ and of $E$, so
+\begin{align}
+H(Q|E)&=H(QE)-H(E)=H(Q),\nonumber\\
+H(Q|B_1E)&=H(QB_1E)-H(B_1E)=H(Q),\nonumber
+\end{align}
+and therefore
+\begin{equation}
+I(RQ;B_1|B_T)=0\quad\Longrightarrow\quad I(RQ;B)=I(RQ;B_T).
+\label{eq:s5c}
+\end{equation}
+
+\emph{Step 6 (Petz recovery).} Petz's theorem \cite{HJPW} states that
+\begin{gather*}
+D(\rho\|\sigma)=D\big(\mathcal N(\rho)\|\mathcal N(\sigma)\big)
+\iff
+(\mathcal P_{\sigma,\mathcal N}\circ\mathcal N)(\rho)=\rho,\\
+\mathcal P_{\sigma,\mathcal N}(X)=\sigma^{1/2}\,\mathcal N^\dagger\big(\mathcal N(\sigma)^{-1/2}X\,\mathcal N(\sigma)^{-1/2}\big)\,\sigma^{1/2}.
+\end{gather*}
+Take
+\[
+\rho=\rho_{RQB},\qquad \sigma=\rho_{RQ}\otimes\rho_B,\qquad \mathcal N=\mathrm{id}_{RQ}\otimes\Tr_{B_1},\qquad \mathcal N^\dagger(Y)=Y\otimes\I_{B_1}.
+\]
+Then
+\[
+D(\rho\|\sigma)-D\big(\mathcal N(\rho)\|\mathcal N(\sigma)\big)=I(RQ;B)-I(RQ;B_T)=I(RQ;B_1|B_T)=0
+\]
+by \eqref{eq:s5c}. The $\rho_{RQ}$ factors cancel in $\mathcal P_{\sigma,\mathcal N}$, so the recovery map acts on $B_T$ alone:
+\begin{equation}
+\mathcal R_{23}(\tau)=\rho_B^{1/2}\big(\I_{B_1}\otimes\rho_{B_T}^{-1/2}\,\tau\,\rho_{B_T}^{-1/2}\big)\rho_B^{1/2},
+\qquad
+(\mathrm{id}_{RQ}\otimes\mathcal R_{23})(\rho_{RQB_T})=\rho_{RQB}.
+\end{equation}
+Here $\rho_{B_T}^{-1/2}$ is taken on the support of $\rho_{B_T}$. Because $R$ is maximally entangled with $M$, any input state of $M$ is obtained from $\ket{\Phi}_{RM}$ by an operation on $R$, which commutes with $\mathcal R_{23}$, so the repair works for every input. Relabelling $B_1,B_2,B_3$ gives $\mathcal R_{13}$ and $\mathcal R_{12}$.
+\end{proof}
+
+So the surviving key holders can always rebuild the lost share, together with its correlations with the clouds and the reference. This answers the second question.
 
 \begin{thebibliography}{9}
 
@@ -596,6 +779,8 @@ R.~Cleve, D.~Gottesman, and H.-K.~Lo, ``How to Share a Quantum Secret'', Phys.\ 
 \bibitem{SJ}
 H.~Sun and S.~A.~Jafar, ``On the Capacity of Erasure-Prone Quantum Storage With Erasure-Prone Entanglement Assistance'', arXiv:2510.17781 (2025).
 
+\bibitem{HJPW}
+P.~Hayden, R.~Jozsa, D.~Petz, and A.~Winter, ``Structure of States Which Satisfy Strong Subadditivity of Quantum Entropy with Equality'', Commun.\ Math.\ Phys.\ \textbf{246}, 359 (2004).
 \end{thebibliography}
 
 \end{document}
