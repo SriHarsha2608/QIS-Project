@@ -10,6 +10,13 @@
 \usepackage{enumitem}
 \usepackage{graphicx}
 
+% ---------- Custom macros (these were missing) ----------
+\newcommand{\I}{\mathbb{I}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Enc}{U_{\mathrm{enc}}^{(n)}}
+\newcommand{\Dec}{U_{\mathrm{dec}}^{(n)}}
+% --------------------------------------------------------
+
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{0.25em}
 \setlist{nosep,leftmargin=1.5em}
@@ -197,7 +204,7 @@ Alice applies a unitary operation to her qubit and all signal qubits, but not to
 \end{equation}
 The rightmost exponential acts first. The superscript $(n)$ indicates that the operation is defined for $n$ signal--noise pairs. Since no operator in Eq.~\eqref{eq:encoding} acts on any $N_i$, the encoding operation acts as the identity on the noise-qubit factors. In particular, the noise qubits are not directly coupled to $A$ during encoding.
 
-To understand the form of this operation, first recall a useful identity. If an operator $P$ satisfies $P^2=\I$, its exponential can be expanded as
+To understand the form of this operation, first we use a useful identity. If an operator $P$ satisfies $P^2=\I$, its exponential can be expanded as
 \begin{align}
     e^{-i\theta P}
     &=\sum_{k=0}^{\infty}\frac{(-i\theta)^kP^k}{k!}\\
@@ -255,7 +262,7 @@ These are the four Bell-basis states obtained by applying the four Pauli operato
       \otimes\bigotimes_{i=1}^{n}\ket{\phi_\mu}_{S_iN_i}.
     \label{eq:encoded-state}
 \end{align}
-This is the encoded state given in Eq.~(7) of the paper. It displays the essential structure of the protocol. The same index $\mu$ labels the Pauli operation on Alice's qubit and the Bell-basis state of every signal--noise pair. The encoded system is therefore a coherent superposition of four correlated possibilities, not a classical mixture in which one value of $\mu$ has been selected.
+This is the encoded state we obtain after the action of the encoding operation on the initial state and this is same as the equatoin which was given in Eq.~(7) of the paper. It displays the essential structure of the protocol. The same index $\mu$ labels the Pauli operation on Alice's qubit and the Bell-basis state of every signal--noise pair. The encoded system is therefore a coherent superposition of four correlated possibilities, not a classical mixture in which one value of $\mu$ has been selected.
 
 The noise qubits have not been acted on by $\Enc$. Nevertheless, they are correlated with the signal qubits through the Bell pairs. The encoding changes the joint signal--noise states from $\ket{\phi}$ to the corresponding $\ket{\phi_\mu}$ states. In this sense the noise systems provide the quantum record needed to undo the masking of a selected signal qubit. They are not a copy of Alice's state: the encoding operation never acts on them, and the paper emphasizes that they acquire neither classical nor quantum information about $A$ by direct interaction.
 
@@ -268,15 +275,15 @@ After encoding, Bob may choose a subsystem $B$ and attempt to recover Alice's in
 \left(\Enc\right)^{\dagger}\right].
 \label{eq:channel}
 \end{equation}
-For the recovery task considered in the paper, Bob chooses one signal qubit, say $S_1$, together with all the noise qubits $N_1,\ldots,N_n$. Thus $B=S_1N_1\cdots N_n$, and the complementary system is $\overline B=AS_2\cdots S_n$. The authors state the corresponding full-recovery result as
+For the recovery, Bob chooses one signal qubit, say $S_1$, together with all the noise qubits $N_1,\ldots,N_n$. Thus $B=S_1N_1\cdots N_n$, and the complementary system is $\overline B=AS_2\cdots S_n$. The authors state the corresponding full-recovery result as
 \begin{equation}
     C_Q\!\left(\mathcal N_{A\to S_iN_1\cdots N_n}^{(n)}\right)=1.
     \label{eq:capacity}
 \end{equation}
-Here $C_Q$ denotes quantum capacity. The value one means that the channel can transmit one qubit of quantum information perfectly in this setting. The proof on the first three pages is constructive: rather than relying only on a capacity calculation, the authors explicitly give a unitary decoding operation that recovers the input state.
+Here $C_Q$ denotes quantum capacity. The value one means that the channel can transmit one qubit of quantum information perfectly in this setting. The proof in the paper is constructive and rather than relying only on a capacity calculation, the authors explicitly give a unitary decoding operation that recovers the input state.
 
 \section{Decryption: construction and proof of full recovery}
-Bob chooses one signal qubit, which we take to be $S_1$, and brings it together with all noise qubits. The decoding unitary in the paper is
+Bob chooses one signal qubit, which we take to be $S_1$, and brings it together with all noise qubits. The decoding unitary is
 \begin{equation}
 \boxed{
     \Dec=\sum_{\mu=0}^{3}\alpha_\mu
@@ -311,7 +318,7 @@ Let $Q_\mu=\bigotimes_{j=2}^{n}\sigma_\mu^{(N_j)\top}$. Each $Q_\mu$ is unitary.
 \end{align}
 The same reasoning gives $\left(\Dec\right)^\dagger\Dec=\I$. We used $|\alpha_\mu|=1$, which holds for all four coefficients. Thus the decoding operation is unitary. After applying it, Bob traces out the noise qubits; the resulting map from $S_1N_1\cdots N_n$ to $S_1$ is a valid quantum channel.
 
-\subsection{The Bell-state transpose identity}
+\subsection{The transpose identity}
 The transpose in Eq.~\eqref{eq:decoding} is required by a useful identity for the Bell state. For any $2\times2$ operator $O$,
 \begin{equation}
     (O\otimes\I)\ket{\phi}
@@ -335,7 +342,7 @@ For Pauli operators, this gives
 This identity explains why the decoding unitary applies transposed Pauli operators to the noise qubits: an operation on the signal half of a Bell pair can equivalently be represented as a transposed operation on its noise half.
 
 \subsection{Applying the decoder}
-The paper first expands the encoding operation as in Eq.~\eqref{eq:encoding-pauli-sum}, then applies the decoder to $S_1N_1\cdots N_n$. The projector $\ket{\phi_\mu}\!\bra{\phi_\mu}_{S_1N_1}$ selects the matching Bell-basis component of the first pair. The Pauli operators on $N_2,\ldots,N_n$, together with Eq.~\eqref{eq:pauli-bell-identity}, remove the corresponding Pauli labels from the remaining pairs. The phases in the decoder cancel the phases in the encoded superposition. The resulting expression is
+We first expand the encoding operation as in Eq.~\eqref{eq:encoding-pauli-sum}, then apply the decoder to $S_1N_1\cdots N_n$. The projector $\ket{\phi_\mu}\!\bra{\phi_\mu}_{S_1N_1}$ selects the matching Bell-basis component of the first pair. The Pauli operators on $N_2,\ldots,N_n$, together with Eq.~\eqref{eq:pauli-bell-identity}, remove the corresponding Pauli labels from the remaining pairs. The phases in the decoder cancel the phases in the encoded superposition. The resulting expression is
 \begin{align}
 &\left(\Dec\otimes\I_{AS_2\cdots S_n}\right)
   \Enc\left(\ket{\psi}_A\otimes
@@ -355,7 +362,7 @@ The operator appearing in this sum is the SWAP operator between two qubits:
       \sigma_\mu^{(A)}\otimes\sigma_\mu^{(S_1)}.
     \label{eq:swap-pauli}
 \end{equation}
-One way to understand this identity is that SWAP exchanges the two tensor factors, so that $\operatorname{SWAP}(\ket{x}_A\ket{y}_{S_1})=\ket{y}_A\ket{x}_{S_1}$. The Pauli expansion in Eq.~\eqref{eq:swap-pauli} is the operator form of this exchange. Applying it to the state in Eq.~\eqref{eq:after-decoding} transfers Alice's state from $A$ to $S_1$:
+We can understand this identity as SWAP that exchanges the two tensor factors, so that $\operatorname{SWAP}(\ket{x}_A\ket{y}_{S_1})=\ket{y}_A\ket{x}_{S_1}$. The Pauli expansion in Eq.~\eqref{eq:swap-pauli} is the operator form of this exchange. Applying it to the state in Eq.~\eqref{eq:after-decoding} transfers Alice's state from $A$ to $S_1$:
 \begin{equation}
     \operatorname{SWAP}_{AS_1}
     \left(\ket{\psi}_A\otimes\ket{\phi}_{S_1N_1}\right)
@@ -371,16 +378,16 @@ where the labels indicate the exchanged quantum states. After tracing out the sy
 \end{equation}
 This holds for every pure input state $\ket\psi_A$. By linearity, the corresponding recovery statement also holds for arbitrary mixed input states. Thus the chosen encrypted clone is recovered with unit fidelity.
 
-The construction is symmetric under exchanging the labels of the signal--noise pairs. The same decoding procedure can therefore be applied to any chosen signal qubit $S_i$, provided Bob has that signal qubit and all $n$ noise qubits. This is the constructive content of the full-recovery statement in Eq.~\eqref{eq:capacity}.
+The construction is symmetric under exchanging the labels of the signal--noise pairs. The same decoding procedure can therefore be applied to any chosen signal qubit $S_i$, provided Bob has that signal qubit and all $n$ noise qubits.
 
 \section{Why this does not violate the no-cloning theorem}
 It is important to distinguish an encrypted clone from an ordinary clone. An ordinary clone would be an independently accessible system in the same unknown state $\ket\psi$ as the input. The protocol does not produce several such systems. Instead, it produces several signal systems whose information is accessible only when a chosen signal is combined with the complete noise system and the decoding operation is applied.
 
-The paper emphasizes two related facts. First, an individual signal qubit is maximally mixed and independent of Alice's input. Thus, access to a signal qubit alone does not reveal the unknown state. Second, the recovery operation uses all noise qubits and changes their joint state. After decoding one selected signal, the remaining signal qubits together with the noise qubits are independent of Alice's original information. They cannot simply be used, without further operation, to decode a second signal and produce another independent copy.
+Now, We need to emphasize on two facts those are First, an individual signal qubit is maximally mixed and independent of Alice's input. Thus, access to a signal qubit alone does not reveal the unknown state. Second, the recovery operation uses all noise qubits and changes their joint state. After decoding one selected signal, the remaining signal qubits together with the noise qubits are independent of Alice's original information. They cannot simply be used, without further operation, to decode a second signal and produce another independent copy.
 
-There is a useful qualification to the phrase that the key is ``consumed''. The paper does not claim that the decoding unitary is irreversible. It explicitly notes that Bob may apply the decoding unitary in reverse, restore the encoded arrangement, and then choose a different signal qubit to decode. What is forbidden is using the same encoded resource to obtain two simultaneous, independent copies. The key is consumed in the operational sense that a direct decoding leaves it unavailable for a second decoding unless the previous operation is reversed.
+Here in the paper it does not claim that the decoding unitary is irreversible. It explicitly notes that Bob may apply the decoding unitary in reverse, restore the encoded arrangement, and then choose a different signal qubit to decode. What is forbidden is using the same encoded resource to obtain two simultaneous, independent copies. The key is consumed in the operational sense that a direct decoding leaves it unavailable for a second decoding unless the previous operation is reversed.
 
-The authors also state that if Bob keeps only a signal qubit and omits the noise qubits, the quantum capacity for recovering Alice's state is zero. They explain that the channel to a signal qubit alone is anti-degradable because of the permutation symmetry among the signal qubits. An anti-degradable channel cannot have positive quantum capacity: if the same unknown quantum information could be reconstructed from a channel output and also from its complementary output, it would amount to making two accessible copies, contrary to the no-cloning constraint. The detailed capacity argument is not developed further here, since our focus is the explicit encoding and decoding construction on the first three pages.
+The authors also state that if Bob keeps only a signal qubit and omits the noise qubits, the quantum capacity for recovering Alice's state is zero. They explain that the channel to a signal qubit alone is anti-degradable because of the permutation symmetry among the signal qubits. An anti-degradable channel cannot have positive quantum capacity: if the same unknown quantum information could be reconstructed from a channel output and also from its complementary output, it would amount to making two accessible copies, contrary to the no-cloning constraint.
 
 The result is therefore not that quantum mechanics permits arbitrary copying. Rather, the protocol creates multiple redundant encrypted systems, while the ability to recover the state is constrained by the shared quantum key and the global correlations. At most one ordinary, independently accessible recovered state is produced at a time. This is why encrypted cloning is consistent with the no-cloning theorem.
 
