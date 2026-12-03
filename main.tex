@@ -5,6 +5,7 @@
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb,braket,bm}
+\usepackage{amsthm}
 \usepackage{cite}
 \usepackage{hyperref}
 \usepackage{enumitem}
@@ -16,6 +17,9 @@
 \newcommand{\Enc}{U_{\mathrm{enc}}^{(n)}}
 \newcommand{\Dec}{U_{\mathrm{dec}}^{(n)}}
 % --------------------------------------------------------
+\newtheorem{definition}{Definition}[section]
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{proposition}[definition]{Proposition}
 
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{0.25em}
@@ -46,44 +50,48 @@ Group B\\[0.35em]
 \maketitle
 \vspace{-1.8em}
 
-\section{Motivation and main idea}
+\section{Introduction}
+\label{sec:intro}
 
-In classical computing, the obvious way to keep data available
-in more than one place is to simply copy it. Quantum information
-is another thing. The no-cloning theorem says that it is
-impossible to make a perfect copy of an unknown quantum state
-in another system. The paper explains that this restriction
-comes from the basic rules of quantum mechanics and limits how
-quantum information can be stored and shared.
+\subsection{Redundant Quantum Storage}
 
-In \emph{Encrypted Qubits Can Be Cloned}, Yamaguchi and Kempf
-describe a way to obtain several redundant copies of an unknown
-qubit without producing several freely usable copies of its
-state. Their proposal is called \emph{encrypted cloning}.
-A unitary operation imprints the information about the original
-qubit onto multiple signal qubits. These signal qubits are the
-encrypted clones. Each signal qubit carries information about
-the original state, but this information cannot be accessed
-directly because of its entanglement with the corresponding
-noise qubit.
+Classical storage systems protect data by copying it. We keep the same file on several servers, often run by different providers, and the data survives as long as one copy survives. Copies are cheap, we can make as many as we like, and we can read each one on its own. Redundancy in classical storage is simply replication.
 
-The noise qubits together form the decryption key. They do not
-interact with the original qubit during the encoding operation
-and, as the authors explain, do not acquire classical or quantum
-information about it. Instead, they retain the information
-needed to remove the noise from a chosen signal qubit.
-Decryption uses up this key, so it can recover only one
-encrypted clone at a time. This is the important point that
-keeps the proposal consistent with the no-cloning theorem:
-multiple encrypted copies can be stored, but the key does not
-allow multiple usable copies of the unknown state to be
-produced simultaneously.
+We cannot protect quantum data in this way, because we cannot copy an unknown quantum state.
 
-The authors show that multiple encrypted copies of a qubit
-can be made, and the original state can be recovered from any
-one of them using a unitary operation. They also note that
-the number of gate operations required for encryption and
-decryption grows linearly with the number of clones.
+\begin{theorem}[No-cloning]
+There is no unitary $U$ on two qubits such that
+\[
+U\ket{\psi}\ket{0}=\ket{\psi}\ket{\psi}
+\]
+for every qubit state $\ket{\psi}$.
+\end{theorem}
+
+\begin{proof}
+Suppose such a $U$ exists. On the basis states it gives $U\ket{0}\ket{0}=\ket{0}\ket{0}$ and $U\ket{1}\ket{0}=\ket{1}\ket{1}$. For $\ket{\psi}=a\ket{0}+b\ket{1}$ with $|a|^2+|b|^2=1$, linearity then gives
+\[
+U\ket{\psi}\ket{0}=a\ket{00}+b\ket{11},
+\]
+while the required output is
+\[
+\ket{\psi}\ket{\psi}=a^2\ket{00}+ab\ket{01}+ab\ket{10}+b^2\ket{11}.
+\]
+Comparing the coefficients of $\ket{01}$ gives $ab=0$, so $a=0$ or $b=0$. So $U$ copies only the basis states $\ket{0}$ and $\ket{1}$.
+\end{proof}
+
+We therefore cannot use replication for quantum data. This raises the question, how can an unknown quantum state be stored redundantly at all?
+
+\subsection{Encrypted Cloning}
+
+Yamaguchi and Kempf \cite{YK} answer this question with \emph{encrypted cloning}. They show that one unitary transformation can produce any number $n>1$ of encrypted clones of a qubit $A$, and that a unitary transformation can decrypt each encrypted clone. Decrypting a clone consumes the decryption key, so we can carry out only one decryption. This keeps encrypted cloning consistent with the no-cloning theorem. The number of gates needed for encryption and decryption also grows only linearly with $n$, so the protocol is quite efficient.
+
+The protocol starts from $n$ pairs of qubits $(S_i,N_i)$, $i=1,\dots,n$, and we prepare each pair in the Bell state
+\[
+\ket{\phi}_{S_iN_i}=\frac{1}{\sqrt{2}}\left(\ket{0}_{S_i}\ket{0}_{N_i}+\ket{1}_{S_i}\ket{1}_{N_i}\right).
+\]
+We call the $S_i$ signal qubits and the $N_i$ noise qubits. The qubit $A$ interacts with the signal qubits only, through an encryption unitary $\Enc$. This imprints the state of $A$ on every signal qubit, but quantum noise hides it. The noise is there because each $S_i$ is maximally mixed, a consequence of its entanglement with $N_i$. The signal qubits are the encrypted clones of $A$.
+
+In the next section we describe the protocol and prove that any one clone, together with the noise qubits, recovers the state of $A$.
 
 \section{Possible use: encrypted quantum multi-cloud storage}
 
@@ -391,10 +399,201 @@ The authors also state that if Bob keeps only a signal qubit and omits the noise
 
 The result is therefore not that quantum mechanics permits arbitrary copying. Rather, the protocol creates multiple redundant encrypted systems, while the ability to recover the state is constrained by the shared quantum key and the global correlations. At most one ordinary, independently accessible recovered state is produced at a time. This is why encrypted cloning is consistent with the no-cloning theorem.
 
+\section{The Constraints}
+\label{sec:constraints}
+
+The noise qubits play a different role from the signal qubits. The encryption unitary acts as the identity on them, so they acquire neither classical nor quantum information about $A$. What they keep is a record of the noise in the signal qubits. Together, $N_1\cdots N_n$ form the decryption key. With this key, $\Dec$ decrypts any one of the encrypted clones, and the decryption uses up the key.
+
+Because of the no-cloning theorem, we can access only a single clone at a time, and only indirectly. At no point do two unencrypted versions of the state of $A$ exist. On its own a signal qubit is maximally mixed and reveals nothing about $A$. It becomes useful only together with the key.
+
+Encrypted cloning is still useful, because redundancy is what makes recovery possible when we have lost or corrupted storage. The authors illustrate this with encrypted multi-cloud storage. The owner of the qubit sends each signal qubit $S_i$ to a different cloud and keeps the noise qubits. Anyone who reads a single cloud learns nothing, since its qubit is maximally mixed. If some clouds fail, the owner combines any one surviving cloud with the key and recovers the state of $A$ exactly.
+
+% =====================================================================
+\section{A Limitation of the Paper}
+\label{sec:limitation}
+
+In the multi-cloud picture two kinds of failure can occur. We can lose a cloud, and we can lose part of the key. Appendix A of \cite{YK} considers both. For this discussion we recall the encrypted state. With the four Bell states $\ket{\phi_\mu}=(\sigma_\mu\otimes\I)\ket{\phi}$ and phases $\alpha_\mu$ of modulus one, the encryption produces
+\[
+\frac12\sum_{\mu=0}^{3}\alpha_\mu^{-1}\,\sigma_\mu^{(A)}\ket{\psi}_A\otimes\bigotimes_{j=1}^{n}\ket{\phi_\mu}_{S_jN_j}.
+\]
+
+Losing part of the key is not always fatal. Suppose the owner still holds one complete pair $(S_k,N_k)$, and for every other pair still holds at least one of its two qubits. Then the owner can still recover the state of $A$. For example, $S_1S_2$ together with $N_1N_3\cdots N_n$ suffice. In the decryption unitary we replace the factor $\sigma_\mu^{(N_2)\top}$ by $\sigma_\mu^{(S_2)}$. This works because we can remove the label $\mu$ of the pair $(S_2,N_2)$ from either half, since
+\[
+(\sigma_\mu\otimes\I)\ket{\phi}=(\I\otimes\sigma_\mu^{\top})\ket{\phi}.
+\]
+
+Losing a whole pair is fatal. If we lose both $S_i$ and $N_i$ for some $i$, we cannot recover the state of $A$ from the remaining qubits, and the quantum capacity drops to zero. The qubit $A$ is not available either, since the owner discards it after encryption. To see why this fails, we can trace the encrypted state over $A$ and the lost pair. The cross terms between different $\mu$ vanish because the Bell states of the lost pair are orthonormal, $\braket{\phi_\nu|\phi_\mu}=\delta_{\mu\nu}$. On the diagonal terms the trace over $A$ gives $|\alpha_\mu|^{-2}\bra{\psi}\sigma_\mu^{\dagger}\sigma_\mu\ket{\psi}=1$. This leaves the remaining $n-1$ pairs in
+\[
+\boxed{\frac14\sum_{\mu=0}^{3}\left(\ket{\phi_\mu}\!\bra{\phi_\mu}\right)^{\otimes(n-1)}}
+\]
+This state does not depend on $\ket{\psi}$, so no operation on the remaining qubits can recover it.
+
+In storage terms, we lose the pair $(S_i,N_i)$ when the cloud holding $S_i$ and the part of the key holding $N_i$ fail together. All other clouds and all other parts of the key may be intact, and still we can recover nothing. This raises the question that leads to our problem, can we store the key so that recovery survives the loss of a cloud together with the matching part of the key?
+
+% =====================================================================
+\section{A Thought Experiment}
+\label{sec:thought}
+
+We take $n=3$. We send the signal qubits $S_1,S_2,S_3$ to three clouds and give the noise qubits $N_1,N_2,N_3$ to three separate key holders, so that no single place holds the whole key. We consider two failure patterns.
+\begin{enumerate}
+\item Cloud 1 and key holder 1 fail. Two clouds and two key holders survive, but we lose the pair $(S_1,N_1)$, so by Section~\ref{sec:limitation} we can recover nothing.
+\item Clouds 2 and 3 fail, and key holder 1 fails. The surviving qubits are $S_1N_2N_3$. They contain no complete pair, so none of the recovery patterns of Appendix A of \cite{YK} applies. If cloud 2 comes back, the qubits $S_1S_2N_2N_3$ contain the complete pair $(S_2,N_2)$ and one qubit of each of the pairs 1 and 3, and we can recover the state again.
+\end{enumerate}
+
+In both patterns the obstacle is the indexing. Every recovery pattern given in \cite{YK} needs some cloud together with its own part of the key. This leads to a design question, can we distribute the key among the three holders differently, so that any one cloud together with any two key holders recovers the state of $A$?
+
+\subsection{Repeating the Key Does Not Help}
+
+The first idea is the classical one. We spread each key qubit over the three holders with a repetition code, so that losing one holder still leaves two copies. For a single key qubit this is the encoding
+\[
+\ket{0}\mapsto\ket{000},\qquad\ket{1}\mapsto\ket{111},
+\]
+with one qubit for each holder. It protects basis values but not superpositions. For the input $\ket{\pm}=(\ket{0}\pm\ket{1})/\sqrt{2}$ the encoded state is $(\ket{000}\pm\ket{111})/\sqrt{2}$, and if we lose holder 1, the other two hold
+\[
+\Tr_{1}\left[\frac12\left(\ket{000}\pm\ket{111}\right)\left(\bra{000}\pm\bra{111}\right)\right]=\frac12\left(\ket{00}\!\bra{00}+\ket{11}\!\bra{11}\right)
+\]
+for both signs. The cross terms vanish because the lost qubit is $\ket{0}$ in one branch and $\ket{1}$ in the other. This is the dephasing channel, and we can no longer tell the two signs apart. The lost share by itself already reveals the basis value of the key qubit. Exact recovery from the remaining shares would require the lost share to carry no information about the key at all.
+
+A basis value is not enough here. The key is entangled with the signal qubits, and decryption uses this entanglement. The surviving key holders must restore the key coherently, together with its correlations with every other system. What we need is a way to split a quantum state so that any two holders can restore it coherently while a single holder learns nothing. This is quantum secret sharing.
+
+% =====================================================================
+\section{Quantum Secret Sharing}
+\label{sec:qss}
+
+Cleve, Gottesman and Lo \cite{CGL} introduced quantum secret sharing. It encodes a quantum state, the secret, into several shares held by different parties. Some groups of parties can reconstruct the secret, and every other group learns nothing about it. The simplest case is a threshold scheme.
+
+\begin{definition}[Threshold scheme]
+A $((k,n))$ threshold scheme encodes an unknown quantum state into $n$ shares such that
+\begin{enumerate}
+\item any $k$ shares suffice to reconstruct the state exactly, and
+\item any $k-1$ or fewer shares carry no information about the state.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}
+A $((k,n))$ threshold scheme can exist only if $n<2k$.
+\end{proposition}
+
+\begin{proof}
+If $n\geq 2k$, there are two disjoint groups of $k$ shares. Each group can reconstruct the secret, and since the groups are disjoint we can carry out both reconstructions together. This would give two copies of an unknown state, which contradicts the no-cloning theorem.
+\end{proof}
+
+The smallest nontrivial case is therefore $((2,3))$, three shares of which any two recover the secret. Cleve, Gottesman and Lo give such a scheme for a qutrit secret, with one qutrit per share,
+\[
+\begin{aligned}
+\ket{0}&\mapsto\tfrac{1}{\sqrt3}\left(\ket{000}+\ket{111}+\ket{222}\right),\\
+\ket{1}&\mapsto\tfrac{1}{\sqrt3}\left(\ket{012}+\ket{120}+\ket{201}\right),\\
+\ket{2}&\mapsto\tfrac{1}{\sqrt3}\left(\ket{021}+\ket{102}+\ket{210}\right).
+\end{aligned}
+\]
+With all arithmetic modulo 3, this is
+\[
+\boxed{\ket{s}\mapsto\frac{1}{\sqrt3}\sum_{u=0}^{2}\ket{u}\ket{u+s}\ket{u+2s},\qquad s\in\{0,1,2\}.}
+\]
+Both properties of the definition follow from one observation. Any two of the three values $u$, $u+s$, $u+2s$ determine both $u$ and $s$.
+
+\textbf{One share carries nothing.} Let the secret be $\sum_s c_s\ket{s}$. When we trace out two shares, terms with different values of $(u,s)$ do not interfere, because the traced shares determine $(u,s)$. For each fixed $s$, the value in the remaining share runs over $\{0,1,2\}$ as $u$ does. The remaining share is therefore in the state
+\[
+\sum_{s}|c_s|^2\,\frac13\sum_{x=0}^{2}\ket{x}\!\bra{x}=\frac{\I}{3},
+\]
+whatever the secret.
+
+\textbf{Two shares recover the secret.} Suppose shares 1 and 2 survive, holding $u$ and $u+s$. Their holders apply the two basis permutations
+\[
+\ket{a}\ket{b}\mapsto\ket{a}\ket{b-a},\qquad\ket{a}\ket{b}\mapsto\ket{a+2b}\ket{b},
+\]
+which are unitaries. The first turns $\ket{u}\ket{u+s}$ into $\ket{u}\ket{s}$, and the second turns this into $\ket{u+2s}\ket{s}$. The encoded secret becomes
+\[
+\sum_{s}c_s\ket{s}_2\otimes\frac{1}{\sqrt3}\sum_{u=0}^{2}\ket{u+2s}_1\ket{u+2s}_3
+=\Big(\sum_{s}c_s\ket{s}\Big)_2\otimes\frac{1}{\sqrt3}\sum_{w=0}^{2}\ket{w}_1\ket{w}_3 .
+\]
+The second factor does not depend on $s$, so the secret now sits in share 2 with its original amplitudes. For the same reason the procedure preserves any entanglement of the secret with outside systems. We handle the other two pairs of shares in the same way.
+
+Compare this with the repetition code. There a single share revealed the basis value, and losing it destroyed the superposition. Here a single share reveals nothing, so losing it costs nothing. This is what the thought experiment asks of the key. If we share the key of encrypted cloning itself with a threshold scheme, any two key holders can restore it and use it with whichever cloud survives. To make this idea precise, we now state the storage problem in general.
+
+% =====================================================================
+\section{Problem Statement}
+\label{sec:problem}
+
+\subsection{The Key is Independent of the Message}
+
+In the classical one-time pad, we encrypt a message bit $M$ with a key bit $C$ as $Y=M\oplus C$ and decrypt it as $M=Y\oplus C$. We choose the key $C$ independently of $M$, so we can generate it and hand it out before the message exists. Encrypted cloning has the same structure. We prepare the Bell pairs $(S_i,N_i)$ before touching the qubit we want to store, and the encryption never acts on the key $N_1\cdots N_n$. We keep this feature and split the key among several holders.
+
+\subsection{The Setting}
+
+We use the setting of Sun and Jafar \cite{SJ}, shown in Figure~\ref{fig:setting}. From now on we call the qubit we want to store the message $M$, and the letter $A$ denotes the encoder's half of an advance resource.
+\begin{enumerate}
+\item Before the message arrives, the encoder and the key holders share a state $\ket{\phi}_{AB}$. The encoder keeps $A$, and $b$ key holders share $B=B_1\cdots B_b$, with holder $j$ keeping $B_j$.
+\item The encoder acts on $M$ and $A$ only and outputs $N$ storage systems $Q_1,\dots,Q_N$, one for each cloud. It never acts on $B$.
+\item We then lose some clouds and some key holders. The surviving clouds form a set $S\subseteq[N]$ and the surviving key holders a set $T\subseteq[b]$, where $[m]=\{1,\dots,m\}$.
+\item A decoder receives the surviving systems $Q_SB_T$ and must output $M$.
+\end{enumerate}
+
+Recovery must be exact for every input, including inputs entangled with other systems. To express this, we let $M$ start maximally entangled with a reference system $R$ that nobody touches. Exact recovery means that the decoder returns the original maximally entangled state between $R$ and its output.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{storage_setting.jpg}
+\caption{The storage setting of Sun and Jafar, in which we can also lose the key systems $B$ (figure from \cite{SJ}). Their $Q_0$ is our message $M$, their $N_B$ is our $b$, and their surviving sets $\mathcal{K}$ and $\mathcal{K}_B$ are our $S$ and $T$.}
+\label{fig:setting}
+\end{figure}
+
+Encrypted cloning fits this setting with $N=b=n$. The message $M$ is the qubit we called $A$ in the previous sections, the encoder's half is $S_1\cdots S_n$, the advance state is $\bigotimes_i\ket{\phi}_{S_iN_i}$, the key shares are $B_i=N_i$, and cloud $i$ receives $Q_i=S_i$ after encryption.
+
+\begin{center}
+\begin{tabular}{l l}
+\hline
+Symbol & Meaning\\
+\hline
+$M$ & message, the unknown state we want to store\\
+$R$ & reference system, maximally entangled with $M$\\
+$\ket{\phi}_{AB}$ & advance state of the encoder ($A$) and the key holders ($B$)\\
+$Q_1,\dots,Q_N$ & storage systems, one in each of the $N$ clouds\\
+$B_1,\dots,B_b$ & key shares, one with each of the $b$ key holders\\
+$K$ & number of surviving clouds the decoder uses\\
+$k$ & number of surviving key holders the decoder uses\\
+$Q_SB_T$ & surviving clouds $S$ and surviving key shares $T$\\
+\hline
+\end{tabular}
+\end{center}
+
+If each cloud has dimension $D$, we define the rate of a scheme as
+\[
+r=\frac{\log_2\dim M}{\log_2 D},
+\]
+which measures the size of the message in cloud units. A scheme has full rate when $r=K$, so that the message is as large as the $K$ clouds the decoder reads.
+
+\subsection{Our Case}
+
+The thought experiment is the case $N=b=3$, $K=1$, $k=2$ at full rate. The message is one qubit and each cloud stores one qubit. Every single cloud $Q_i$ together with every two key shares $B_jB_l$ must recover $M$ exactly. Encrypted cloning with $B_i=N_i$ does not meet this requirement. For instance, $Q_1$ with $B_1B_2$ loses the whole pair $(S_3,N_3)$. The patterns in which the cloud matches neither key share, such as $Q_1$ with $B_2B_3$, are those of the thought experiment, where no cloud has its own part of the key.
+
+This leads to the two questions of our problem.
+\begin{enumerate}
+\item Is there a full-rate scheme in which every cloud together with every two key holders recovers the message exactly?
+\item In such a scheme, can the two surviving key holders repair the lost key share by themselves, restoring the full key together with its correlations with the clouds and the reference?
+\end{enumerate}
+Repair matters because a repaired key can withstand the next failure. The next section answers both questions.
+
+% Theorem 1 (key repair) is written separately and goes here.
+
 \section{Conclusion}
 The protocol begins with an unknown qubit $A$ and $n$ maximally entangled signal--noise pairs. Alice applies a unitary encoding operation to $A$ and the signal qubits only. The resulting state correlates the Pauli action on $A$ with Bell-basis states of the signal--noise pairs. Each signal qubit is therefore an encrypted carrier of the original information rather than an independently accessible copy.
 
 To recover the state, Bob selects one signal qubit and supplies all noise qubits to a unitary decoding operation. The decoder uses the Bell basis and the transpose identity for maximally entangled states to reduce the combined encoding--decoding action to a SWAP between Alice's original qubit and the selected signal qubit. After the unused systems are discarded, the selected signal contains exactly the original state. The same procedure works for any signal qubit, but the shared key cannot be used to produce multiple independent recovered copies from the same encoded state. The construction thus provides redundancy without contradicting the no-cloning theorem.
 
+
+
+\begin{thebibliography}{9}
+
+\bibitem{YK}
+K.~Yamaguchi and A.~Kempf, ``Encrypted Qubits Can Be Cloned'', Phys.\ Rev.\ Lett.\ \textbf{136}, 010801 (2026), arXiv:2501.02757.
+
+\bibitem{CGL}
+R.~Cleve, D.~Gottesman, and H.-K.~Lo, ``How to Share a Quantum Secret'', Phys.\ Rev.\ Lett.\ \textbf{83}, 648 (1999).
+
+\bibitem{SJ}
+H.~Sun and S.~A.~Jafar, ``On the Capacity of Erasure-Prone Quantum Storage With Erasure-Prone Entanglement Assistance'', arXiv:2510.17781 (2025).
+
+\end{thebibliography}
 
 \end{document}
