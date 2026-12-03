@@ -91,7 +91,7 @@ The protocol starts from $n$ pairs of qubits $(S_i,N_i)$, $i=1,\dots,n$, and we 
 \]
 We call the $S_i$ signal qubits and the $N_i$ noise qubits. The qubit $A$ interacts with the signal qubits only, through an encryption unitary $\Enc$. This imprints the state of $A$ on every signal qubit, but quantum noise hides it. The noise is there because each $S_i$ is maximally mixed, a consequence of its entanglement with $N_i$. The signal qubits are the encrypted clones of $A$.
 
-In the next section we describe the protocol and prove that any one clone, together with the noise qubits, recovers the state of $A$.
+In the following sections we describe the protocol and prove that any one clone, together with the noise qubits, recovers the state of $A$.
 
 \section{Possible use: encrypted quantum multi-cloud storage}
 
@@ -370,7 +370,11 @@ The operator appearing in this sum is the SWAP operator between two qubits:
       \sigma_\mu^{(A)}\otimes\sigma_\mu^{(S_1)}.
     \label{eq:swap-pauli}
 \end{equation}
-We can understand this identity as SWAP that exchanges the two tensor factors, so that $\operatorname{SWAP}(\ket{x}_A\ket{y}_{S_1})=\ket{y}_A\ket{x}_{S_1}$. The Pauli expansion in Eq.~\eqref{eq:swap-pauli} is the operator form of this exchange. Applying it to the state in Eq.~\eqref{eq:after-decoding} transfers Alice's state from $A$ to $S_1$:
+We can understand this identity as SWAP that exchanges the two tensor factors, so that
+\[
+\operatorname{SWAP}(\ket{x}_A\ket{y}_{S_1})=\ket{y}_A\ket{x}_{S_1}.
+\]
+The Pauli expansion in Eq.~\eqref{eq:swap-pauli} is the operator form of this exchange. Applying it to the state in Eq.~\eqref{eq:after-decoding} transfers Alice's state from $A$ to $S_1$:
 \begin{equation}
     \operatorname{SWAP}_{AS_1}
     \left(\ket{\psi}_A\otimes\ket{\phi}_{S_1N_1}\right)
@@ -402,11 +406,9 @@ The result is therefore not that quantum mechanics permits arbitrary copying. Ra
 \section{The Constraints}
 \label{sec:constraints}
 
-The noise qubits play a different role from the signal qubits. The encryption unitary acts as the identity on them, so they acquire neither classical nor quantum information about $A$. What they keep is a record of the noise in the signal qubits. Together, $N_1\cdots N_n$ form the decryption key. With this key, $\Dec$ decrypts any one of the encrypted clones, and the decryption uses up the key.
+Together, the noise qubits $N_1\cdots N_n$ form the decryption key. With this key, $\Dec$ decrypts any one of the encrypted clones, and the decryption uses up the key. As the previous section shows, the no-cloning theorem lets us access only a single clone at a time, and only indirectly, through the key.
 
-Because of the no-cloning theorem, we can access only a single clone at a time, and only indirectly. At no point do two unencrypted versions of the state of $A$ exist. On its own a signal qubit is maximally mixed and reveals nothing about $A$. It becomes useful only together with the key.
-
-Encrypted cloning is still useful, because redundancy is what makes recovery possible when we have lost or corrupted storage. The authors illustrate this with encrypted multi-cloud storage. The owner of the qubit sends each signal qubit $S_i$ to a different cloud and keeps the noise qubits. Anyone who reads a single cloud learns nothing, since its qubit is maximally mixed. If some clouds fail, the owner combines any one surviving cloud with the key and recovers the state of $A$ exactly.
+Encrypted cloning is still useful, because redundancy is what makes recovery possible when we have lost or corrupted storage. In the multi-cloud storage example, the owner recovers the state of $A$ exactly from any one surviving cloud together with the key.
 
 % =====================================================================
 \section{A Limitation of the Paper}
