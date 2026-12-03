@@ -768,6 +768,61 @@ Here $\rho_{B_T}^{-1/2}$ is taken on the support of $\rho_{B_T}$. Because $R$ is
 
 So the surviving key holders can always rebuild the lost share, together with its correlations with the clouds and the reference. This answers the second question.
 
+% =====================================================================
+\section{The Extension for the Theorem}
+\label{sec:sj}
+
+We also read the paper of Sun and Jafar \cite{SJ}, which studies the general version of our problem. We could not follow every part of it, since it relies on classical coding theory, but we summarize the parts we understood and how they relate to our work. A message $Q_0$ of $\kappa\lambda_0$ qudits is stored in $N$ systems $Q_1,\dots,Q_N$ of $\kappa$ qudits each. The key is $N_B$ \emph{independent} maximally entangled pairs,
+\[
+\ket{\phi}_{AB}=\ket{\psi}_{A_1B_1}\otimes\cdots\otimes\ket{\psi}_{A_{N_B}B_{N_B}},\qquad \log|B_n|=\kappa\lambda_B .
+\]
+The encoder acts on $Q_0A$, and $Q_0$ must be recovered from any $K$ of the $Q_n$ together with any $K_B$ of the $B_n$. The capacity $C_Q(N,K,N_B,K_B,\lambda_B)$ is the largest $\lambda_0$.
+
+\textbf{Main result.} Define
+\begin{align*}
+\mathcal R_{\mathrm{cut}}&:\;\lambda_0\le\max(2K-N,0)+\lambda_B\max(2K_B-N_B,0),\\
+\mathcal R_{\infty}&:\;\lambda_0\le\min(N,2K)-\min(N-K,K)\,\tfrac{N_B}{K_B},\\
+\mathcal R_{1}&:\;\lambda_0\le K(2K_B-N_B)\,\frac{(N-2K)+N_B\lambda_B}{(N-2K)\,2K_B+KN_B}.
+\end{align*}
+\begin{center}
+\begin{tabular}{l l}
+\hline
+Case & Capacity region\\
+\hline
+$K_B/N_B\le 1/2$ & $\mathcal R_{\mathrm{cut}}$, i.e.\ $\lambda_0\le\max(2K-N,0)$: the key is useless\\
+$K_B/N_B>1/2,\ K/N\ge1/2$ & $\mathcal R_{\mathrm{cut}}\cap\mathcal R_\infty$\\
+$K_B/N_B>1/2,\ K/N<1/2$ & between $\mathcal R_{\mathrm{cut}}\cap\mathcal R_\infty\cap\mathcal R_1$ and $\mathcal R_{\mathrm{cut}}\cap\mathcal R_\infty$\\
+\hline
+\end{tabular}
+\end{center}
+The first row is the no-cloning argument of Section~\ref{sec:qss} applied to the key: if $2K_B\le N_B$, two disjoint groups of key holders exist.
+
+\textbf{The classical part.} The classical analogue replaces the entangled pairs by a shared random key $B$ (uniform), as in the one-time pad of Section~\ref{sec:problem}. A \emph{linear} scheme over a finite field $\mathbb F_q$ stores
+\[
+Y_n=Y_0\mathbf A_n+B\,\mathbf B_n+Z\,\mathbf Z_n,\qquad n=1,\dots,N,
+\]
+where $Y_0$ is the message, $Z$ is private local randomness and $\mathbf A_n,\mathbf B_n,\mathbf Z_n$ are fixed matrices. The matrices must satisfy three conditions:
+\[
+\underbrace{H(Y_0|Y_{\mathcal K}B_{\mathcal K_B})=0}_{\text{decoding}},\qquad
+\underbrace{I(Y_0;Y_{\mathcal K^c}B_{\mathcal K_B^c})=0}_{\text{secrecy of the rest}},\qquad
+\underbrace{H(B|Y_1\cdots Y_N)=0}_{\text{key recoverable from all storage}}.
+\]
+Their Theorem~2 turns such a classical code into a quantum one (the CSS construction): every value is replaced by a basis state, and the random $Z$ by a uniform superposition,
+\[
+\ket{y_0}\ket{b}\;\longmapsto\;\frac{1}{\sqrt{q^{\dim Z}}}\sum_{z}\ket{y_0\mathbf A_1+b\mathbf B_1+z\mathbf Z_1}\cdots\ket{y_0\mathbf A_N+b\mathbf B_N+z\mathbf Z_N}.
+\]
+The third condition makes this map an isometry, and the second one lets the decoder remove the leftover entanglement, just as $\ket{\varphi}_{\mathrm{aux}B_1}$ factors out in Eq.~\eqref{eq:key-decode}. This is the same step we used to build $J$ in Eq.~\eqref{eq:J}: the random mask $u$ was replaced by $\frac1{\sqrt8}\sum_u$. The only coding fact needed is the MDS property: $(x,y)\mapsto(x,y,x+y)$ lets any $2$ of the $3$ symbols give back $(x,y)$, like our table for $s$. In every case that is settled, the classical and quantum capacities are equal.
+
+\textbf{Comparison with our work.} Encrypted cloning fits their model with $N=N_B=n$, $K=1$, $K_B=n$, $\lambda_B=1$. It lies in the third case and
+\[
+\mathcal R_\infty:\;\lambda_0\le 2-1\cdot\tfrac{n}{n}=1,
+\]
+so encrypted cloning already achieves capacity. For our problem $(N,K,N_B,K_B)=(3,1,3,2)$,
+\[
+\mathcal R_\infty:\;\lambda_0\le 2-\tfrac32=\tfrac12,
+\]
+reached at $\lambda_B=\tfrac56$. So with independent pairs no full-rate scheme exists. Our scheme reaches $\lambda_0=1$ with $\lambda_B=3$ only because the key holders' halves are encoded \emph{jointly} by $J$ before the message arrives. In their model each $B_n$ is a separate EPR half and no such joint preparation is allowed. Theorem~\ref{thm:repair} uses only that $\rho_{RB}$ is a product, so it holds in both models.
+
 \begin{thebibliography}{9}
 
 \bibitem{YK}
